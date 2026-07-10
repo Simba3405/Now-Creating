@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>线编浏览器</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: #0a0a0f;
+  color: #e8e8ed;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.main-layout {
+  display: flex;
+  height: 100vh;
+}
+
+/* ===== 浏览器区域 ===== */
+.browser-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 搜索栏 */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  background: #14141c;
+  border-bottom: 1px solid #2c2c3a;
+}
+.search-bar input {
+  flex: 1;
+  padding: 10px 16px;
+  background: #1c1c24;
+  border: 1px solid #2c2c3a;
+  border-radius: 10px;
+  color: #e8e8ed;
+  font-size: 14px;
+  outline: none;
+}
+.search-bar input:focus {
+  border-color: #0071e3;
+}
+.search-bar input::placeholder {
+  color: #63636e;
+}
+.search-bar button {
+  padding: 10px 22px;
+  background: #0071e3;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.search-bar button:hover {
+  background: #005bb5;
+}
+.search-bar button:disabled {
+  background: #2c2c3a;
+  color: #63636e;
+  cursor: not-allowed;
+}
+
+/* 渲染区域 */
+.render-frame {
+  flex: 1;
+  overflow-y: auto;
+  background: #0f0f16;
+}
+
+.rendered-content {
+  padding: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+  min-height: 100%;
+}
+
+/* 首页 */
+.home-content {
+  text-align: center;
+  padding: 80px 20px;
+}
+.home-content .logo {
+  font-size: 56px;
+  margin-bottom: 20px;
+}
+.home-content h1 {
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.home-content p {
+  font-size: 15px;
+  color: #86868b;
+  margin-bottom: 36px;
+}
+.quick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.quick-tags button {
+  padding: 10px 20px;
+  border: 1px solid #2c2c3a;
+  border-radius: 24px;
+  background: #1c1c24;
+  color: #a1a1aa;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.quick-tags button:hover {
+  background: #2c2c3a;
+  color: #e8e8ed;
+  border-color: #3a3a4a;
+}
+
+/* 加载 */
+.loading-box {
+  text-align: center;
+  padding: 80px 20px;
+}
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #2c2c3a;
+  border-top-color: #0071e3;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-box p {
+  color: #86868b;
+  font-size: 14px;
+}
+
+/* AI 生成的内容默认样式 */
+.rendered-content h1, .rendered-content h2, .rendered-content h3 {
+  color: #e8e8ed;
+  margin: 20px 0 14px;
+}
+.rendered-content p {
+  color: #a1a1aa;
+  line-height: 1.8;
+  margin-bottom: 14px;
+}
+.rendered-content a {
+  color: #0071e3;
+  text-decoration: none;
+}
+.rendered-content a:hover {
+  text-decoration: underline;
+}
+.rendered-content button, .rendered-content .btn {
+  display: inline-block;
+  padding: 10px 20px;
+  background: #0071e3;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  margin: 6px 4px;
+  transition: all 0.2s;
+}
+.rendered-content button:hover, .rendered-content .btn:hover {
+  background: #005bb5;
+}
+.rendered-content input, .rendered-content textarea, .rendered-content select {
+  padding: 10px 14px;
+  background: #1c1c24;
+  border: 1px solid #2c2c3a;
+  border-radius: 8px;
+  color: #e8e8ed;
+  font-size: 14px;
+  outline: none;
+  margin: 4px;
+}
+.rendered-content input:focus, .rendered-content textarea:focus {
+  border-color: #0071e3;
+}
+.rendered-content ul, .rendered-content ol {
+  padding-left: 28px;
+  margin-bottom: 14px;
+}
+.rendered-content li {
+  color: #a1a1aa;
+  line-height: 1.8;
+  margin-bottom: 6px;
+}
+.rendered-content img {
+  max-width: 100%;
+  border-radius: 10px;
+  margin: 14px 0;
+}
+.rendered-content .card {
+  background: #1c1c24;
+  border: 1px solid #2c2c3a;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.rendered-content .card:hover {
+  border-color: #3a3a4a;
+  transform: translateY(-2px);
+}
+.rendered-content .card h3 {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+.rendered-content .tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  margin-right: 6px;
+}
+.rendered-content .tag-blue { background: #0a2d4d; color: #4da6ff; }
+.rendered-content .tag-green { background: #0a3d1a; color: #4dd865; }
+.rendered-content .tag-red { background: #3d0a0a; color: #ff6b6b; }
+.rendered-content .tag-orange { background: #3d280a; color: #ffb84d; }
+
+/* ===== AI 控制台 ===== */
+.ai-console {
+  width: 340px;
+  min-width: 340px;
+  background: #14141c;
+  border-left: 1px solid #2c2c3a;
+  display: flex;
+  flex-direction: column;
+}
+.ai-console-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid #2c2c3a;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ai-console-header .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34c759;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+.ai-console-header .dot.idle {
+  background: #63636e;
+  animation: none;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.ai-console-header h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e8e8ed;
+}
+.ai-console-header .status {
+  margin-left: auto;
+  font-size: 11px;
+  color: #86868b;
+  padding: 3px 10px;
+  background: #1c1c24;
+  border-radius: 4px;
+}
+
+.ai-console-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.console-log {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  background: #1c1c24;
+  border-radius: 8px;
+  border-left: 3px solid #0071e3;
+}
+.console-log.user {
+  border-left-color: #34c759;
+}
+.console-log.error {
+  border-left-color: #ff3b30;
+}
+.console-log .log-time {
+  font-size: 10px;
+  color: #63636e;
+  margin-bottom: 4px;
+}
+.console-log .log-type {
+  font-size: 10px;
+  font-weight: 600;
+  color: #0071e3;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.console-log.user .log-type { color: #34c759; }
+.console-log.error .log-type { color: #ff3b30; }
+.console-log .log-content {
+  font-size: 12px;
+  color: #e8e8ed;
+  line-height: 1.5;
+  word-break: break-all;
+}
+.console-log .log-preview {
+  margin-top: 8px;
+  padding: 8px;
+  background: #0f0f16;
+  border-radius: 4px;
+  font-size: 10px;
+  color: #63636e;
+  font-family: "SF Mono", Monaco, monospace;
+  max-height: 100px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+.ai-console-footer {
+  padding: 10px 12px;
+  border-top: 1px solid #2c2c3a;
+  display: flex;
+  gap: 6px;
+}
+.ai-console-footer button {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid #2c2c3a;
+  background: #1c1c24;
+  color: #86868b;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.ai-console-footer button:hover {
+  background: #2c2c3a;
+  color: #e8e8ed;
+}
+
+@media (max-width: 768px) {
+  .ai-console { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="main-layout">
+  <!-- 浏览器区域 -->
+  <div class="browser-area">
+    <div class="search-bar">
+      <input id="search-input" type="text" placeholder="输入搜索内容，AI 会现编整个网页..." onkeydown="if(event.key==='Enter')doSearch()">
+      <button id="search-btn" onclick="doSearch()">搜索</button>
+    </div>
+    <div class="render-frame" id="render-frame">
+      <div class="rendered-content" id="rendered-content">
+        <!-- 首页 -->
+        <div class="home-content">
+          <div class="logo">🔍</div>
+          <h1>线编浏览器</h1>
+          <p>输入任意内容，AI 会现编一整个交互式网页</p>
+          <div class="quick-tags">
+            <button onclick="quickSearch('人工智能')">人工智能</button>
+            <button onclick="quickSearch('前端开发')">前端开发</button>
+            <button onclick="quickSearch('鸿蒙系统')">鸿蒙系统</button>
+            <button onclick="quickSearch('太空探索')">太空探索</button>
+            <button onclick="quickSearch('量子计算')">量子计算</button>
+            <button onclick="quickSearch('赛博朋克城市')">赛博朋克城市</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 控制台 -->
+  <div class="ai-console">
+    <div class="ai-console-header">
+      <div class="dot idle" id="ai-dot"></div>
+      <h3>AI 控制台</h3>
+      <span class="status" id="ai-status">待机</span>
+    </div>
+    <div class="ai-console-body" id="console-body">
+      <div class="console-log">
+        <div class="log-time">系统就绪</div>
+        <div class="log-type">INFO</div>
+        <div class="log-content">线编浏览器已启动。输入内容开始现编。</div>
+      </div>
+    </div>
+    <div class="ai-console-footer">
+      <button onclick="clearConsole()">清空</button>
+      <button onclick="toggleScroll()">自动滚</button>
+      <button onclick="showHtml()">源码</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
+const API_KEY = '20252a487bf4433dae034e4607626ff6.IZtAmpkRKydep2YR';
+const MODEL = 'glm-4-flash';
+
+let isProcessing = false;
+let autoScroll = true;
+
+async function doSearch() {
+  const query = document.getElementById('search-input').value.trim();
+  if (!query || isProcessing) return;
+  await renderPage(query);
+}
+
+async function quickSearch(query) {
+  document.getElementById('search-input').value = query;
+  await renderPage(query);
+}
+
+async function renderPage(query) {
+  isProcessing = true;
+  setStatus('processing');
+  document.getElementById('search-btn').disabled = true;
+
+  log('USER', '搜索: ' + query, 'user');
+
+  // 显示加载
+  document.getElementById('rendered-content').innerHTML = `
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <p>AI 正在现编网页...</p>
+    </div>
+  `;
+
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + API_KEY
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          {
+            role: 'system',
+            content: `你是一个线编浏览器引擎。用户输入搜索内容，你需要返回完整的 HTML 代码来渲染一个完整的网页。
+
+关键要求：
+1. 返回纯 HTML 代码，不要 markdown 代码块包裹
+2. 页面必须包含丰富的交互元素：按钮、卡片、链接、表单等
+3. 所有可点击元素必须调用 parent.handleAction('动作描述') 这个函数
+4. 页面要有视觉吸引力，使用现代设计风格
+5. 如果是搜索结果页，要有6-10条结果，每条都是可点击的卡片
+6. 如果是详情页，要有多个章节、相关推荐、可点击的标签
+7. 内容要丰富、有趣、看起来真实
+8. 可以使用 class: card, tag, tag-blue, tag-green, tag-red, tag-orange, btn
+
+示例按钮：<button onclick="parent.handleAction('查看详情：xxx')">查看详情</button>
+示例卡片：<div class="card" onclick="parent.handleAction('打开：xxx')"><h3>标题</h3><p>描述</p></div>`
+          },
+          { role: 'user', content: '请现编一个关于"' + query + '"的完整网页' }
+        ]
+      })
+    });
+
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+
+    const data = await response.json();
+    let html = data.choices[0].message.content;
+
+    // 清理 markdown
+    html = html.replace(/```html\s*/g, '').replace(/```\s*/g, '').trim();
+
+    log('AI', '网页生成完成', 'ai', html.substring(0, 400) + '...');
+
+    // 渲染
+    document.getElementById('rendered-content').innerHTML = html;
+
+  } catch (err) {
+    log('ERROR', err.message, 'error');
+    document.getElementById('rendered-content').innerHTML = `
+      <div style="text-align:center;padding:80px 20px;">
+        <div style="font-size:48px;margin-bottom:16px;">⚠️</div>
+        <h2 style="margin-bottom:12px;">现编失败</h2>
+        <p style="color:#86868b;">${err.message}</p>
+        <button onclick="doSearch()" style="margin-top:20px;padding:10px 24px;background:#0071e3;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;">重试</button>
+      </div>
+    `;
+  } finally {
+    isProcessing = false;
+    setStatus('idle');
+    document.getElementById('search-btn').disabled = false;
+  }
+}
+
+// 全局处理函数，供 AI 生成的 HTML 调用
+window.handleAction = async function(action) {
+  if (typeof action !== 'string') {
+    action = action.textContent?.trim() || '未知操作';
+  }
+
+  log('INTERACT', '点击: ' + action, 'user');
+  document.getElementById('search-input').value = action;
+  await renderPage(action);
+};
+
+// 控制台功能
+function setStatus(status) {
+  const dot = document.getElementById('ai-dot');
+  const text = document.getElementById('ai-status');
+  if (status === 'processing') {
+    dot.classList.remove('idle');
+    text.textContent = '现编中...';
+  } else {
+    dot.classList.add('idle');
+    text.textContent = '待机';
+  }
+}
+
+function log(type, content, level, preview) {
+  const body = document.getElementById('console-body');
+  const time = new Date().toLocaleTimeString();
+  const div = document.createElement('div');
+  div.className = 'console-log ' + level;
+  div.innerHTML = `
+    <div class="log-time">${time}</div>
+    <div class="log-type">${type}</div>
+    <div class="log-content">${escapeHtml(content)}</div>
+    ${preview ? `<div class="log-preview">${escapeHtml(preview)}</div>` : ''}
+  `;
+  body.appendChild(div);
+  if (autoScroll) body.scrollTop = body.scrollHeight;
+}
+
+function clearConsole() {
+  document.getElementById('console-body').innerHTML = '';
+}
+
+function toggleScroll() {
+  autoScroll = !autoScroll;
+}
+
+function showHtml() {
+  const html = document.getElementById('rendered-content').innerHTML;
+  log('HTML', '当前源码', 'ai', html.substring(0, 600) + (html.length > 600 ? '...' : ''));
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+</script>
+
+</body>
+</html>
